@@ -3,512 +3,754 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Red Build | Find your Dream House</title>
+    <title>NestFinder — Find Your Perfect Rental</title>
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <!-- video lib -->
-    <link href="https://vjs.zencdn.net/8.5.2/video-js.css" rel="stylesheet" />
-    <!-- STYLES -->
-    <link rel="stylesheet" type="text/css" href="./css/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+    <!-- Fallback for Clash Display via bunny fonts -->
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cabinet-grotesk:400,500,700,800" />
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Konva.js for 2D canvas designer -->
+    <script src="https://unpkg.com/konva@9.3.6/konva.min.js"></script>
+
+    <!-- Styles -->
     <link rel="stylesheet" href="./css/general.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/features.css" />
     <link rel="stylesheet" href="./css/query.css" />
-    <!-- ICONS -->
-    <script
-      type="module"
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
-    ></script>
-    <script
-      nomodule
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
-    ></script>
-
-    <link
-      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
-      rel="stylesheet"
-    />
-
-    <!-- VIDEO JS -->
-    <script src="https://vjs.zencdn.net/8.5.2/video.min.js"></script>
-    <!-- SCRIPTS  -->
-    <script defer type="module" src="app.js"></script>
   </head>
   <body>
-    <header class="header-section">
-      <header class="header-nav">
-        <img src="./assets/images/logo.png" class="logo" alt="website-logo" />
-        <nav class="main-nav">
-          <ul class="main-nav-list">
-            <li><a href="#section--1" class="main-nav-link">About us</a></li>
-            <li>
-              <a href="#section--2" class="main-nav-link">Discover</a>
-            </li>
 
-            <li>
-              <a href="#section--3" class="main-nav-link">Steps</a>
-            </li>
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-inner">
+        <a href="#" class="nav-logo">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">NestFinder</span>
+        </a>
 
-            <li><a href="#section--4" class="main-nav-link">Our Clients</a></li>
-            <li>
-              <a href="#section--4" class="main-nav-link nav-cta"
-                >Contact Us
-              </a>
-            </li>
-          </ul>
-        </nav>
-        <button class="btn-mobile-nav">
-          <ion-icon class="icon-mobile-nav" name="menu-outline"></ion-icon>
-          <ion-icon class="icon-mobile-nav" name="close-outline"></ion-icon>
+        <div class="nav-search-bar" id="navSearchBar">
+          <div class="search-pill">
+            <div class="search-segment" data-search="location">
+              <span class="search-label">Location</span>
+              <input type="text" class="search-input" id="navCityInput" placeholder="City or district…" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-segment" data-search="dates">
+              <span class="search-label">Check in</span>
+              <input type="date" class="search-input" id="navCheckin" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-segment" data-search="dates">
+              <span class="search-label">Check out</span>
+              <input type="date" class="search-input" id="navCheckout" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-segment" data-search="guests">
+              <span class="search-label">Guests</span>
+              <input type="number" class="search-input" id="navGuests" min="1" max="20" placeholder="Add guests" />
+            </div>
+            <button class="search-btn" id="navSearchBtn">
+              <i data-lucide="search" class="search-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button class="nav-btn ghost designer-nav-btn" id="designerNavBtn" title="Design your dream apartment">
+            <i data-lucide="pencil-ruler" class="nav-icon"></i>
+            <span class="nav-btn-label">Design</span>
+          </button>
+          <button class="nav-btn ghost compare-nav-btn hidden" id="compareNavBtn" title="Compare selected properties">
+            <i data-lucide="git-compare" class="nav-icon"></i>
+            <span class="compare-nav-count" id="compareNavCount">0</span>
+          </button>
+          <button class="nav-btn ghost" id="savedBtn">
+            <i data-lucide="heart" class="nav-icon"></i>
+            <span class="saved-count" id="savedCount">0</span>
+          </button>
+          <button class="nav-btn ghost">
+            <i data-lucide="bell" class="nav-icon"></i>
+          </button>
+          <button class="nav-btn primary" id="loginBtn">Sign in</button>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i data-lucide="menu" class="nav-icon"></i>
         </button>
-      </header>
-
-      <section class="hero-section">
-        <div class="hero">
-          <div class="hero-inner-container">
-            <h1 class="heading-primary">
-              Find a Place Where You Can Be Yourself
-            </h1>
-            <p class="hero-description">
-              If you're looking for a place where you can be yourself, don't
-              give up. Keep searching until you find a place that feels like
-              home.
-            </p>
-            <a href="#section--2" class="cta btn btn--full margin-right-sm"
-              >Find Home</a
-            >
-            <a href="#about" class="btn btn--outline">Learn more &darr;</a>
-          </div>
-        </div>
-      </section>
-
-      <div class="prove-box">
-        <div class="prove-item">
-          <h2 class="prove-title">10,000+</h2>
-          <p class="margin-top-sm">Community Members</p>
-        </div>
-        <div class="prove-item">
-          <h2 class="prove-title">1,000+</h2>
-          <p class="margin-top-sm">Positive Reviews</p>
-        </div>
-        <div class="prove-item">
-          <h2 class="prove-title">100+</h2>
-          <p class="margin-top-sm">Testimonials</p>
-        </div>
       </div>
-    </header>
-    <div class="warper">
-      <main>
-        <section id="section--1" class="experience-section">
-          <div class="container grid grid--2--cols section--reveal">
-            <div class="experience-content-box">
-              <h2 class="heading-secondary l-header">
-                Your Dream Home in 3 Simple Stebs
-              </h2>
-              <p class="experience-description">
-                Craft your dream home seamlessly with our three-step process.
-                From selecting the perfect contractors to personalizing every
-                detail, we'll guide you through the journey of turning your
-                vision into reality.
-              </p>
-              <ul class="experience-list">
-                <li>
-                  <ion-icon class="check-mark" name="search-outline"></ion-icon>
-                  <span
-                    >Research suitable contractors matching specified
-                    criteria.</span
-                  >
-                </li>
-                <li>
-                  <ion-icon class="check-mark" name="create-outline"></ion-icon>
-                  <span
-                    >Negotiate terms and finalize agreement for mutual
-                    understanding.</span
-                  >
-                </li>
-                <li>
-                  <ion-icon class="check-mark" name="key-outline"></ion-icon>
-                  <span
-                    >Grant access and provide necessary resources to
-                    contractor.</span
-                  >
-                </li>
-              </ul>
-              <button class="btn btn--full">More about us</button>
-            </div>
-            <div class="experience-images-box grid grid--3--cols grid-gap-sm">
-              <div class="img-box">
-                <div class="experience-img-url"></div>
-              </div>
-              <div class="img-box">
-                <div class="experience-img-url"></div>
-              </div>
-              <div class="img-box">
-                <div class="experience-img-url"></div>
-              </div>
-            </div>
-          </div>
-        </section>
+    </nav>
 
-        <section id="section--2" class="destinations-section">
-          <div class="container destination-tilte-box margin-bottom-md">
-            <h2 class="heading-secondary margin-bottom-0">
-              Discover Endless Home Possibilities:
-              <span class="sub-heading">Explore Over 1000 Properties!</span>
-            </h2>
-
-            <div class="next-btn-box">
-              <button class="btn btn--option margin-right-sm">
-                &LeftArrow;
-              </button>
-              <button class="btn btn--option">&RightArrow;</button>
-            </div>
-          </div>
-
-          <div
-            class="destination-grid container grid-gap-sm grid grid--4--cols section--reveal"
-          ></div>
-        </section>
-
-        <section id="section--3" class="about-section">
-          <div class="container margin-bottom-md">
-            <h2 class="heading-secondary margin-bottom-0">
-              Home-Building Essentials
-            </h2>
-            <span class="sub-heading">Three Key Phases</span>
-          </div>
-
-          <div class="container steps-box margin-bottom-md">
-            <ul class="steps-list">
-              <li class="step-item">
-                <a href="" class="step-link">Research</a>
-              </li>
-              <li class="step-item active">
-                <a href="" class="step-link">Negotiate</a>
-              </li>
-              <li class="step-item">
-                <a href="" class="step-link">Provide</a>
-              </li>
-            </ul>
-          </div>
-
-          <div
-            id="commitment"
-            class="container grid grid--2--cols section--reveal"
-          >
-            <div class="about-content">
-              <h3 class="heading-tertiary">Navigating the Deal</h3>
-              <p class="about-description">
-                In this pivotal stage of the home construction journey, we
-                immerse ourselves in the intricate art of negotiation. Through
-                open communication, careful consideration, and a commitment to
-                fairness, we navigate the complexities of the agreement process,
-                striving to secure terms that align seamlessly with your vision
-                and preferences.
-              </p>
-              <div class="about-list-box">
-                <ul class="about-list">
-                  <li class="about-item">
-                    <span><strong> Communication </strong></span>
-                  </li>
-                  <li class="about-item">
-                    <span><strong> Compromise </strong></span>
-                  </li>
-                </ul>
-                <ul class="about-list">
-                  <li class="about-item">
-                    <span><strong> Clarity </strong></span>
-                  </li>
-                  <li class="about-item">
-                    <span><strong> Fairness </strong></span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="about-video-box">
-              <video class="my-video video-js" data-setup="" controls>
-                <source
-                  src="./assets/video/meeting-1280-720.mp4"
-                  type="video/mp4"
-                />
-              </video>
-            </div>
-          </div>
-        </section>
-
-        <section id="section--4" class="testimonials-section">
-          <div
-            class="container center-text testimonials-tilte-box margin-bottom-md"
-          >
-            <h2 class="heading-secondary margin-bottom-0">
-              What out past client say about us
-            </h2>
-            <!-- controles -->
-            <div class="next-btn-box">
-              <button class="slider__btn--left btn btn--option margin-right-sm">
-                🡨
-              </button>
-              <button class="slider__btn--right btn btn--option">🡪</button>
-            </div>
-          </div>
-
-          <!-- slider -->
-          <div class="slider container container-0-p">
-            <div
-              class="slide slide--1 container grid grid--1-2--cols testimonials section--reveal"
-            >
-              <!-- slider content -->
-              <div class="testimonials-img-box">
-                <img
-                  src="./assets/images/house-1.webp"
-                  alt=""
-                  class="testimonials-img"
-                />
-              </div>
-
-              <div class="testimonials-content-box">
-                <ul class="rating-box">
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                </ul>
-
-                <p class="testimonial-heading">
-                  "Homefy helped us find an amazing house fir our family"
-                </p>
-                <p class="testimonial-text">
-                  Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                  Praesentium, aperiam, magni, dignissimos quibusdam hic
-                  deleniti illum nam voluptate perspiciatis ea numquam optio
-                  culpa eveniet quisquam. Odit placeat nulla obcaecati labore!
-                </p>
-
-                <div class="testimonial-author-box">
-                  <img
-                    src="./assets/images/person-1.webp"
-                    class="author-photo"
-                    alt=""
-                  />
-                  <div class="author-info">
-                    <p class="author-name">Mila Mcsabou</p>
-                    <p class="author-job">Freelance Designer</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- slide 2 -->
-            <div
-              class="slide slide--2 container grid grid--1-2--cols testimonials section--reveal"
-            >
-              <!-- slider content -->
-              <div class="testimonials-img-box">
-                <img
-                  src="./assets/images/house-2.webp"
-                  alt=""
-                  class="testimonials-img"
-                />
-              </div>
-
-              <div class="testimonials-content-box">
-                <ul class="rating-box">
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                </ul>
-
-                <p class="testimonial-heading">
-                  "Homefy helped us find an amazing house fir our family"
-                </p>
-                <p class="testimonial-text">
-                  Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                  Praesentium, aperiam, magni, dignissimos quibusdam hic
-                  deleniti illum nam voluptate perspiciatis ea numquam optio
-                  culpa eveniet quisquam. Odit placeat nulla obcaecati labore!
-                </p>
-
-                <div class="testimonial-author-box">
-                  <img
-                    src="./assets/images/person-2.webp"
-                    class="author-photo"
-                    alt=""
-                  />
-                  <div class="author-info">
-                    <p class="author-name">Mila Mcsabou</p>
-                    <p class="author-job">Freelance Designer</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- slide 3 -->
-            <div
-              class="slide slide--3 container grid grid--1-2--cols testimonials section--reveal"
-            >
-              <!-- slider content -->
-              <div class="testimonials-img-box">
-                <img
-                  src="./assets/images/house-3.webp"
-                  alt=""
-                  class="testimonials-img"
-                />
-              </div>
-
-              <div class="testimonials-content-box">
-                <ul class="rating-box">
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                  <li>
-                    <ion-icon name="star" class="rating-icon"></ion-icon>
-                  </li>
-                </ul>
-
-                <p class="testimonial-heading">
-                  "Homefy helped us find an amazing house fir our family"
-                </p>
-                <p class="testimonial-text">
-                  Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                  Praesentium, aperiam, magni, dignissimos quibusdam hic
-                  deleniti illum nam voluptate perspiciatis ea numquam optio
-                  culpa eveniet quisquam. Odit placeat nulla obcaecati labore!
-                </p>
-
-                <div class="testimonial-author-box">
-                  <img
-                    src="./assets/images/person-3.webp"
-                    class="author-photo"
-                    alt=""
-                  />
-                  <div class="author-info">
-                    <p class="author-name">Mila Mcsabou</p>
-                    <p class="author-job">Freelance Designer</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="dots"></div>
-          </div>
-        </section>
-      </main>
-    </div>
-    <footer class="footer">
-      <div class="container grid grid--5--cols">
-        <div class="logo-col">
-          <a href="#" class="footer-logo">
-            <img
-              src="./assets/images/logo.png"
-              class="footer-logo"
-              alt="website-logo"
-            />
-          </a>
-
-          <p class="footer-dec">
-            Lorem ipsum, dolor sit amet consectetur adipisicing elit. Dicta,
-            nobis.
-          </p>
-
-          <ul class="social-links">
-            <li>
-              <a class="footer-link" href=""
-                ><ion-icon class="social-icon" name="logo-instagram"></ion-icon
-              ></a>
-            </li>
-            <li>
-              <a class="footer-link" href=""
-                ><ion-icon class="social-icon" name="logo-facebook"></ion-icon
-              ></a>
-            </li>
-            <li>
-              <a class="footer-link" href=""
-                ><ion-icon class="social-icon" name="logo-twitter"></ion-icon
-              ></a>
-            </li>
-          </ul>
-        </div>
-        <div class="address-col">
-          <p class="footer-heading">Contact us</p>
-          <address class="contacts">
-            <p>545 Harios St., 2nd Floor, San Francisco, CA</p>
-
-            <p>
-              <a class="footer-link" href="tel:416-201-6370">416-201-6370</a>
-              <br />
-              <a class="footer-link" href="mailto:hello@omnifood.com"
-                >hello@omnifood.com</a
-              >
-            </p>
-          </address>
-        </div>
-        <nav class="nav-col">
-          <p class="footer-heading">Account</p>
-          <ul class="footer-nav">
-            <li><a class="footer-link" href="#">Sign up</a></li>
-            <li><a class="footer-link" href="#">Create account</a></li>
-            <li><a class="footer-link" href="#">iOS app</a></li>
-            <li><a class="footer-link" href="#">Android app</a></li>
-          </ul>
-        </nav>
-        <nav class="nav-col">
-          <p class="footer-heading">Company</p>
-          <ul class="footer-nav">
-            <li><a class="footer-link" href="#">For Business</a></li>
-            <li><a class="footer-link" href="#">About Omnifood</a></li>
-            <li><a class="footer-link" href="#">Cooking partners</a></li>
-            <li><a class="footer-link" href="#">Careerers</a></li>
-          </ul>
-        </nav>
-        <nav class="nav-col">
-          <p class="footer-heading">Resources</p>
-          <ul class="footer-nav">
-            <li><a class="footer-link" href="#">Help center</a></li>
-            <li><a class="footer-link" href="#">Privacy & terms</a></li>
-            <li><a class="footer-link" href="#">iOS app</a></li>
-            <li><a class="footer-link" href="#">Android app</a></li>
-          </ul>
-        </nav>
+    <!-- ===== HERO SECTION ===== -->
+    <section class="hero-section" id="hero">
+      <div class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="hero-particles" id="heroParticles"></div>
       </div>
 
-      <div class="container center-text">
-        <p class="copyright">
-          Copyright &copy; 2027 by Omnifood, Inc. All rigths reserved
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>10,000+ verified properties</span>
+        </div>
+
+        <h1 class="hero-heading">
+          Find your perfect<br />
+          <span class="hero-heading-accent">place to stay</span>
+        </h1>
+
+        <p class="hero-subtext">
+          Explore short-term and long-term rentals across the globe — from city studios to mountain villas.
         </p>
+
+        <!-- Hero Search -->
+        <div class="hero-search-container">
+          <div class="hero-search-tabs">
+            <button class="search-tab active" data-tab="short">Short-term</button>
+            <button class="search-tab" data-tab="long">Long-term</button>
+            <button class="search-tab" data-tab="buy">Buy</button>
+          </div>
+
+          <div class="hero-search-box">
+            <div class="hero-search-field">
+              <i data-lucide="map-pin" class="field-icon"></i>
+              <div class="field-inner">
+                <label>Where</label>
+                <input type="text" id="heroCity" placeholder="City, district, or address" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="field-sep"></div>
+
+            <div class="hero-search-field">
+              <i data-lucide="calendar" class="field-icon"></i>
+              <div class="field-inner">
+                <label>Check in</label>
+                <input type="date" id="heroCheckin" />
+              </div>
+            </div>
+
+            <div class="field-sep"></div>
+
+            <div class="hero-search-field">
+              <i data-lucide="calendar-check" class="field-icon"></i>
+              <div class="field-inner">
+                <label>Check out</label>
+                <input type="date" id="heroCheckout" />
+              </div>
+            </div>
+
+            <div class="field-sep"></div>
+
+            <div class="hero-search-field">
+              <i data-lucide="users" class="field-icon"></i>
+              <div class="field-inner">
+                <label>Guests</label>
+                <input type="number" id="heroGuests" min="1" max="20" placeholder="1 guest" />
+              </div>
+            </div>
+
+            <button class="hero-search-btn" id="heroSearchBtn">
+              <i data-lucide="search"></i>
+              Search
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick filters -->
+        <div class="hero-quick-filters">
+          <button class="quick-filter active" data-type="all">All</button>
+          <button class="quick-filter" data-type="Apartment">🏢 Apartment</button>
+          <button class="quick-filter" data-type="Villa">🏡 Villa</button>
+          <button class="quick-filter" data-type="Studio">🛋️ Studio</button>
+          <button class="quick-filter" data-type="Cabin">🌲 Cabin</button>
+          <button class="quick-filter" data-type="Penthouse">🏙️ Penthouse</button>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-number">10K+</span>
+          <span class="stat-label">Properties</span>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-number">120+</span>
+          <span class="stat-label">Cities</span>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-number">98%</span>
+          <span class="stat-label">Satisfaction</span>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-number">24/7</span>
+          <span class="stat-label">Support</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MAIN APP SECTION ===== -->
+    <section class="app-section" id="explore">
+
+      <!-- Filter Sidebar Toggle (mobile) -->
+      <div class="filter-topbar">
+        <div class="results-count">
+          Showing <strong id="resultCount">0</strong> properties
+          <span id="activeLocationLabel"></span>
+        </div>
+        <div class="filter-topbar-actions">
+          <button class="topbar-btn" id="sortBtn">
+            <i data-lucide="arrow-up-down"></i>
+            Sort
+            <select id="sortSelect" class="sort-select">
+              <option value="recommended">Recommended</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="newest">Newest</option>
+            </select>
+          </button>
+          <button class="topbar-btn" id="filterToggleBtn">
+            <i data-lucide="sliders-horizontal"></i>
+            Filters
+            <span class="filter-badge hidden" id="filterBadge">0</span>
+          </button>
+          <div class="view-toggle">
+            <button class="view-btn active" id="splitViewBtn" title="Split view">
+              <i data-lucide="layout-panel-left"></i>
+            </button>
+            <button class="view-btn" id="listViewBtn" title="List view">
+              <i data-lucide="list"></i>
+            </button>
+            <button class="view-btn" id="mapViewBtn" title="Map view">
+              <i data-lucide="map"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-layout" id="appLayout">
+        <!-- ===== FILTER SIDEBAR ===== -->
+        <aside class="filter-sidebar" id="filterSidebar">
+          <div class="sidebar-header">
+            <h3 class="sidebar-title">Filters</h3>
+            <button class="sidebar-close" id="sidebarClose">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <!-- Price Range -->
+          <div class="filter-group">
+            <h4 class="filter-label">Price per night</h4>
+            <div class="price-range-display">
+              <span id="priceMin">$0</span>
+              <span>—</span>
+              <span id="priceMax">$2,000</span>
+            </div>
+            <div class="range-slider-container">
+              <input type="range" class="range-slider" id="priceRangeMin" min="0" max="2000" value="0" step="10" />
+              <input type="range" class="range-slider" id="priceRangeMax" min="0" max="2000" value="2000" step="10" />
+            </div>
+          </div>
+
+          <!-- Property Type -->
+          <div class="filter-group">
+            <h4 class="filter-label">Property type</h4>
+            <div class="filter-chip-group">
+              <label class="filter-chip">
+                <input type="checkbox" value="Apartment" class="type-filter" />
+                <span>🏢 Apartment</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="Villa" class="type-filter" />
+                <span>🏡 Villa</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="Studio" class="type-filter" />
+                <span>🛋️ Studio</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="Cabin" class="type-filter" />
+                <span>🌲 Cabin</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="Penthouse" class="type-filter" />
+                <span>🏙️ Penthouse</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bedrooms -->
+          <div class="filter-group">
+            <h4 class="filter-label">Bedrooms</h4>
+            <div class="counter-group">
+              <button class="counter-btn" data-target="bedFilter" data-action="dec">−</button>
+              <span class="counter-val" id="bedFilter">Any</span>
+              <button class="counter-btn" data-target="bedFilter" data-action="inc">+</button>
+            </div>
+          </div>
+
+          <!-- Bathrooms -->
+          <div class="filter-group">
+            <h4 class="filter-label">Bathrooms</h4>
+            <div class="counter-group">
+              <button class="counter-btn" data-target="bathFilter" data-action="dec">−</button>
+              <span class="counter-val" id="bathFilter">Any</span>
+              <button class="counter-btn" data-target="bathFilter" data-action="inc">+</button>
+            </div>
+          </div>
+
+          <!-- Rating -->
+          <div class="filter-group">
+            <h4 class="filter-label">Minimum rating</h4>
+            <div class="star-filter-group" id="starFilter">
+              <button class="star-filter-btn" data-rating="0">Any</button>
+              <button class="star-filter-btn" data-rating="3">3+⭐</button>
+              <button class="star-filter-btn" data-rating="4">4+⭐</button>
+              <button class="star-filter-btn active" data-rating="4.5">4.5+⭐</button>
+            </div>
+          </div>
+
+          <!-- Amenities -->
+          <div class="filter-group">
+            <h4 class="filter-label">Amenities</h4>
+            <div class="amenity-grid">
+              <label class="amenity-item">
+                <input type="checkbox" value="WiFi" class="amenity-filter" />
+                <i data-lucide="wifi" class="amenity-icon"></i>
+                <span>WiFi</span>
+              </label>
+              <label class="amenity-item">
+                <input type="checkbox" value="Parking" class="amenity-filter" />
+                <i data-lucide="car" class="amenity-icon"></i>
+                <span>Parking</span>
+              </label>
+              <label class="amenity-item">
+                <input type="checkbox" value="Pool" class="amenity-filter" />
+                <i data-lucide="waves" class="amenity-icon"></i>
+                <span>Pool</span>
+              </label>
+              <label class="amenity-item">
+                <input type="checkbox" value="AC" class="amenity-filter" />
+                <i data-lucide="wind" class="amenity-icon"></i>
+                <span>AC</span>
+              </label>
+              <label class="amenity-item">
+                <input type="checkbox" value="Kitchen" class="amenity-filter" />
+                <i data-lucide="utensils" class="amenity-icon"></i>
+                <span>Kitchen</span>
+              </label>
+              <label class="amenity-item">
+                <input type="checkbox" value="Gym" class="amenity-filter" />
+                <i data-lucide="dumbbell" class="amenity-icon"></i>
+                <span>Gym</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <button class="btn-reset" id="resetFiltersBtn">Reset all</button>
+            <button class="btn-apply" id="applyFiltersBtn">Apply filters</button>
+          </div>
+        </aside>
+
+        <!-- ===== MAP PANEL ===== -->
+        <div class="map-panel" id="mapPanel">
+          <div id="map" class="leaflet-map"></div>
+          <div class="map-overlay-controls">
+            <button class="map-ctrl-btn" id="locateBtn" title="My location">
+              <i data-lucide="locate"></i>
+            </button>
+            <button class="map-ctrl-btn" id="mapStyleBtn" title="Change style">
+              <i data-lucide="layers"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== LISTINGS PANEL ===== -->
+        <div class="listings-panel" id="listingsPanel">
+          <!-- Recently Viewed -->
+          <div class="recently-viewed" id="recentlyViewed" style="display:none">
+            <h4 class="section-mini-title">Recently viewed</h4>
+            <div class="recently-viewed-list" id="recentlyViewedList"></div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="cards-grid" id="cardsGrid"></div>
+
+          <!-- Load more -->
+          <div class="load-more-wrap" id="loadMoreWrap">
+            <button class="btn-load-more" id="loadMoreBtn">
+              <i data-lucide="chevrons-down"></i>
+              Show more
+            </button>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state hidden" id="emptyState">
+            <div class="empty-icon">🏡</div>
+            <h3>No properties found</h3>
+            <p>Try adjusting your filters or searching a different location.</p>
+            <button class="btn-apply" id="clearFiltersEmpty">Clear filters</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROPERTY DETAIL MODAL ===== -->
+    <div class="modal-overlay hidden" id="propertyModal">
+      <div class="modal-container" id="modalContainer">
+        <button class="modal-close" id="modalClose">
+          <i data-lucide="x"></i>
+        </button>
+
+        <div class="modal-gallery" id="modalGallery">
+          <div class="gallery-main">
+            <img src="" alt="" id="modalMainImg" />
+          </div>
+          <div class="gallery-badge" id="modalBadge"></div>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-left">
+            <div class="modal-header-row">
+              <div>
+                <div class="modal-tags" id="modalTags"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-location">
+                  <i data-lucide="map-pin" class="modal-location-icon"></i>
+                  <span id="modalAddress"></span>
+                </div>
+              </div>
+              <div class="modal-rating-box">
+                <span class="modal-stars" id="modalStars"></span>
+                <span class="modal-rating-num" id="modalRating"></span>
+                <span class="modal-reviews" id="modalReviews"></span>
+              </div>
+            </div>
+
+            <div class="modal-quick-stats" id="modalQuickStats"></div>
+
+            <div class="modal-section">
+              <h4 class="modal-section-title">About this place</h4>
+              <p class="modal-description" id="modalDescription"></p>
+            </div>
+
+            <div class="modal-section">
+              <h4 class="modal-section-title">Amenities</h4>
+              <div class="modal-amenities" id="modalAmenities"></div>
+            </div>
+
+            <div class="modal-section">
+              <h4 class="modal-section-title">Location</h4>
+              <div id="modalMap" class="modal-map"></div>
+            </div>
+          </div>
+
+          <div class="modal-right">
+            <div class="booking-card">
+              <div class="booking-price">
+                <span class="booking-amount" id="bookingPrice"></span>
+                <span class="booking-per">/ night</span>
+              </div>
+              <div class="booking-rating-row" id="bookingRating"></div>
+
+              <div class="booking-form">
+                <div class="booking-dates">
+                  <div class="booking-field">
+                    <label>CHECK-IN</label>
+                    <input type="date" id="bookingCheckin" />
+                  </div>
+                  <div class="booking-field">
+                    <label>CHECK-OUT</label>
+                    <input type="date" id="bookingCheckout" />
+                  </div>
+                </div>
+                <div class="booking-field full">
+                  <label>GUESTS</label>
+                  <input type="number" id="bookingGuests" min="1" max="20" value="2" />
+                </div>
+              </div>
+
+              <div class="booking-price-breakdown" id="bookingBreakdown"></div>
+
+              <button class="booking-cta" id="bookingCta">Reserve now</button>
+
+              <p class="booking-note">You won't be charged yet</p>
+
+              <div class="booking-owner" id="bookingOwner"></div>
+            </div>
+
+            <button class="save-btn" id="modalSaveBtn">
+              <i data-lucide="heart" id="modalHeartIcon"></i>
+              <span id="modalSaveText">Save</span>
+            </button>
+
+            <button class="share-btn" id="shareBtn">
+              <i data-lucide="share-2"></i>
+              Share
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DREAM APARTMENT DESIGNER MODAL ===== -->
+    <div class="designer-overlay hidden" id="designerModal">
+      <div class="designer-container">
+
+        <!-- Header -->
+        <div class="designer-header">
+          <div class="designer-header-left">
+            <span class="designer-logo-icon">✦</span>
+            <div>
+              <h2 class="designer-title">Dream Apartment Designer</h2>
+              <p class="designer-subtitle">Draw your ideal layout — we'll find matching properties</p>
+            </div>
+          </div>
+          <div class="designer-header-right">
+            <button class="designer-btn-secondary" id="designerClearBtn">
+              <i data-lucide="trash-2"></i> Clear
+            </button>
+            <button class="designer-btn-primary" id="designerSearchBtn">
+              <i data-lucide="search"></i> Find Matches
+            </button>
+            <button class="designer-close" id="designerClose">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="designer-body">
+
+          <!-- Left: Room palette -->
+          <div class="designer-palette">
+            <div class="palette-section">
+              <h4 class="palette-title">Rooms</h4>
+              <div class="palette-rooms" id="paletteRooms">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="palette-section">
+              <h4 class="palette-title">Layout summary</h4>
+              <div class="designer-summary" id="designerSummary">
+                <p class="summary-empty">Add rooms to see your layout summary</p>
+              </div>
+            </div>
+
+            <div class="palette-section">
+              <h4 class="palette-title">Total area</h4>
+              <div class="designer-total-area">
+                <span class="total-area-number" id="totalAreaNum">0</span>
+                <span class="total-area-unit">m²</span>
+              </div>
+            </div>
+
+            <div class="palette-section">
+              <h4 class="palette-title">Canvas controls</h4>
+              <div class="canvas-controls">
+                <button class="canvas-ctrl-btn" id="gridToggleBtn" title="Toggle grid">
+                  <i data-lucide="grid-3x3"></i> Grid
+                </button>
+                <button class="canvas-ctrl-btn" id="snapToggleBtn" title="Snap to grid" class="active">
+                  <i data-lucide="magnet"></i> Snap
+                </button>
+                <button class="canvas-ctrl-btn" id="undoBtn" title="Undo">
+                  <i data-lucide="undo-2"></i> Undo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center: Canvas -->
+          <div class="designer-canvas-wrap">
+            <div class="canvas-topbar">
+              <span class="canvas-hint">
+                <i data-lucide="info"></i>
+                Click a room type to add it · Drag to move · Corner handles to resize · Delete key to remove
+              </span>
+              <div class="canvas-zoom-controls">
+                <button class="canvas-ctrl-btn" id="zoomOutBtn"><i data-lucide="zoom-out"></i></button>
+                <span id="zoomLabel">100%</span>
+                <button class="canvas-ctrl-btn" id="zoomInBtn"><i data-lucide="zoom-in"></i></button>
+                <button class="canvas-ctrl-btn" id="zoomFitBtn"><i data-lucide="maximize-2"></i></button>
+              </div>
+            </div>
+            <div id="designerCanvas" class="designer-canvas"></div>
+            <div class="canvas-ruler-x" id="rulerX"></div>
+            <div class="canvas-ruler-y" id="rulerY"></div>
+          </div>
+
+          <!-- Right: Selected room properties -->
+          <div class="designer-props" id="designerProps">
+            <h4 class="palette-title">Room Properties</h4>
+            <div class="props-empty" id="propsEmpty">
+              <i data-lucide="mouse-pointer-2"></i>
+              <p>Select a room to edit its properties</p>
+            </div>
+            <div class="props-form hidden" id="propsForm">
+              <div class="props-field">
+                <label>Room type</label>
+                <div class="props-room-type" id="propsRoomType"></div>
+              </div>
+              <div class="props-field">
+                <label>Width (m)</label>
+                <input type="number" id="propsWidth" min="1" max="30" step="0.5" class="props-input" />
+              </div>
+              <div class="props-field">
+                <label>Length (m)</label>
+                <input type="number" id="propsLength" min="1" max="30" step="0.5" class="props-input" />
+              </div>
+              <div class="props-field">
+                <label>Area</label>
+                <div class="props-area" id="propsArea">— m²</div>
+              </div>
+              <div class="props-field">
+                <label>Label</label>
+                <input type="text" id="propsLabel" class="props-input" placeholder="e.g. Master Bedroom" />
+              </div>
+              <button class="props-delete-btn" id="propsDeleteBtn">
+                <i data-lucide="trash-2"></i> Remove room
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Footer: match results preview -->
+        <div class="designer-footer" id="designerFooter">
+          <div class="designer-matches" id="designerMatches">
+            <span class="matches-label">Design something above to find matching properties ✦</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== COMPARE MODAL ===== -->
+    <div class="compare-overlay hidden" id="compareModal">
+      <div class="compare-container">
+        <div class="compare-header">
+          <h2 class="compare-title">Compare Properties</h2>
+          <button class="compare-close" id="compareClose"><i data-lucide="x"></i></button>
+        </div>
+        <div class="compare-body" id="compareBody">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COMPARE FLOATING BAR ===== -->
+    <div class="compare-bar hidden" id="compareBar">
+      <div class="compare-bar-inner">
+        <div class="compare-bar-slots" id="compareBarSlots"></div>
+        <div class="compare-bar-actions">
+          <button class="compare-bar-btn primary" id="compareBarBtn">
+            <i data-lucide="git-compare"></i>
+            Compare (<span id="compareBarCount">0</span>)
+          </button>
+          <button class="compare-bar-btn ghost" id="compareBarClear">Clear all</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SAVED PROPERTIES DRAWER ===== -->
+    <div class="saved-drawer hidden" id="savedDrawer">
+      <div class="drawer-header">
+        <h3>Saved Properties</h3>
+        <button id="closeDrawerBtn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="saved-list" id="savedList">
+        <div class="saved-empty" id="savedEmpty">
+          <span>💔</span>
+          <p>No saved properties yet</p>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+
+    <!-- ===== TOAST NOTIFICATION ===== -->
+    <div class="toast hidden" id="toast">
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">NestFinder</span>
+          <p class="footer-tagline">Find your place in the world.</p>
+          <div class="footer-socials">
+            <a href="#" class="social-link" aria-label="Instagram">
+              <i data-lucide="instagram"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="Twitter">
+              <i data-lucide="twitter"></i>
+            </a>
+            <a href="#" class="social-link" aria-label="LinkedIn">
+              <i data-lucide="linkedin"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <h5>Explore</h5>
+            <a href="#">Short-term rentals</a>
+            <a href="#">Long-term rentals</a>
+            <a href="#">Vacation homes</a>
+            <a href="#">City apartments</a>
+          </div>
+          <div class="footer-col">
+            <h5>Hosts</h5>
+            <a href="#">List your property</a>
+            <a href="#">Host tools</a>
+            <a href="#">Community</a>
+            <a href="#">Host resources</a>
+          </div>
+          <div class="footer-col">
+            <h5>Support</h5>
+            <a href="#">Help center</a>
+            <a href="#">Safety info</a>
+            <a href="#">Cancellation</a>
+            <a href="#">Contact us</a>
+          </div>
+          <div class="footer-col">
+            <h5>Company</h5>
+            <a href="#">About us</a>
+            <a href="#">Careers</a>
+            <a href="#">Press</a>
+            <a href="#">Investors</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 NestFinder, Inc. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Sitemap</a>
+        </div>
       </div>
     </footer>
+
+    <!-- Scripts -->
+    <script src="./js/app.js"></script>
+    <script src="./js/compare-bundle.js"></script>
+    <script src="./js/designer-bundle.js"></script>
   </body>
 </html>
