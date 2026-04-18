@@ -650,7 +650,7 @@ const attachCardEvents = () => {
           icon.setAttribute('fill', 'none');
           icon.style.color = '';
         }
-      }
+      } 
     });
   });
 };
