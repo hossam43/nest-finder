@@ -20,6 +20,7 @@ NestFinder is a modern, interactive web application for discovering rental prope
 * 🗺️ **Map View** (powered by Leaflet)
 * 📋 **List View**
 * 🔀 **Split View** (map + listings)
+* 📍 **Search this area**: pan or zoom the map, then filter listings to the visible map extent (bounding-box query on lat/lng)
 
 ### 🎯 Advanced Filters
 
@@ -97,12 +98,16 @@ NestFinder/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/nestfinder.git
+git clone https://github.com/hossam43/nest-finder.git
 ```
 
 ### 2. Open the project
 
-Simply open `index.html` in your browser.
+Open `index.html` in your browser, or serve the folder:
+
+```bash
+npx serve .
+```
 
 > No build tools required — pure frontend project.
 
