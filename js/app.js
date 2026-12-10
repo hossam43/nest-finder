@@ -346,6 +346,7 @@ const state = {
     baths: 0,
     rating: 0,
     amenities: [],
+    bounds: null, // L.LatLngBounds when "Search this area" is active
   },
   sort: 'recommended',
   page: 0,
@@ -508,6 +509,35 @@ const fitMapToResults = () => {
   map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
 };
 
+// ===== SEARCH THIS AREA =====
+// After the user pans or zooms the map, offer to filter listings
+// to the visible map extent (bounding-box query on lat/lng).
+const initAreaSearch = () => {
+  const btn = $('searchAreaBtn');
+  if (!map || !btn) return;
+
+  // Only react to moves the user made (drag, wheel, pinch, zoom buttons),
+  // not to fitBounds() or invalidateSize()
+  let userMoved = false;
+  const container = map.getContainer();
+  ['pointerdown', 'wheel', 'touchstart'].forEach(evt =>
+    container.addEventListener(evt, () => { userMoved = true; }, { passive: true })
+  );
+  map.on('moveend', () => {
+    if (!userMoved) return;
+    userMoved = false;
+    btn.hidden = false;
+  });
+
+  btn.addEventListener('click', () => {
+    state.filters.bounds = map.getBounds();
+    btn.hidden = true;
+    applyFilters();
+    els.activeLocationLabel.textContent = 'in this map area';
+    showToast(`${state.filtered.length} propert${state.filtered.length === 1 ? 'y' : 'ies'} in this area`);
+  });
+};
+
 // ===== CARD RENDERING =====
 const createStars = (rating) => {
   const full = Math.floor(rating);
@@ -668,13 +698,17 @@ const applyFilters = () => {
     if (f.baths > 0 && p.bathrooms < f.baths) return false;
     if (f.rating > 0 && p.rating < f.rating) return false;
     if (f.amenities.length > 0 && !f.amenities.every(a => p.amenities.includes(a))) return false;
+    // Capacity: assume 2 guests per bedroom (studios sleep 2)
+    if (f.guests > 0 && Math.max(2, p.bedrooms * 2) < f.guests) return false;
+    if (f.bounds && !f.bounds.contains([p.lat, p.lng])) return false;
     return true;
   });
 
   applySort();
   renderCards(true);
   renderMapMarkers();
-  fitMapToResults();
+  // When filtering by the visible map area, keep the user's view as it is
+  if (!f.bounds) fitMapToResults();
   updateFilterBadge();
 
   // Update active label
@@ -715,7 +749,7 @@ const updateFilterBadge = () => {
 };
 
 const resetFilters = () => {
-  state.filters = { city: '', type: 'all', priceMin: 0, priceMax: 2000, beds: 0, baths: 0, rating: 0, amenities: [] };
+  state.filters = { city: '', type: 'all', priceMin: 0, priceMax: 2000, beds: 0, baths: 0, rating: 0, amenities: [], bounds: null };
   els.priceRangeMin.value = 0;
   els.priceRangeMax.value = 2000;
   els.priceMin.textContent = '$0';
@@ -729,6 +763,7 @@ const resetFilters = () => {
   $$('.star-filter-btn').forEach(btn => btn.classList.remove('active'));
   $$('.quick-filter').forEach(btn => btn.classList.remove('active'));
   document.querySelector('.quick-filter[data-type="all"]').classList.add('active');
+  $('searchAreaBtn').hidden = true;
   applyFilters();
 };
 
@@ -871,14 +906,18 @@ const updateBookingBreakdown = () => {
     return;
   }
 
-  const nights = Math.max(1, Math.round((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24)));
+  const nights = Math.round((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+  if (nights < 1) {
+    breakdownEl.innerHTML = '<p style="font-size:1.3rem;color:var(--clr-primary);text-align:center">Check-out must be after check-in</p>';
+    return;
+  }
   const subtotal = currentProperty.price * nights;
   const serviceFee = Math.round(subtotal * 0.12);
   const total = subtotal + serviceFee;
 
   breakdownEl.innerHTML = `
     <div class="breakdown-row">
-      <span>$${currentProperty.price} × ${nights} nights</span>
+      <span>$${currentProperty.price} × ${nights} night${nights === 1 ? '' : 's'}</span>
       <span>$${subtotal}</span>
     </div>
     <div class="breakdown-row">
@@ -1137,6 +1176,7 @@ const doSearch = (city) => {
   const guests = parseInt($('heroGuests')?.value || $('navGuests')?.value || 0);
 
   state.filters.city = city;
+  state.filters.bounds = null;
   state.filters.checkin = checkin;
   state.filters.checkout = checkout;
   state.filters.guests = guests;
@@ -1371,6 +1411,7 @@ const init = () => {
   initIcons();
   initParticles();
   initMap();
+  initAreaSearch();
   initPriceRange();
   initEvents();
   applyFilters();
@@ -1406,7 +1447,8 @@ const init = () => {
   const nextWeek = new Date(today);
   nextWeek.setDate(today.getDate() + 7);
 
-  const fmt = d => d.toISOString().split('T')[0];
+  // Local YYYY-MM-DD (toISOString() is UTC and can be off by a day)
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   document.querySelectorAll('input[type="date"]').forEach(inp => {
     if (inp.id.includes('checkin') || inp.id.includes('Checkin')) {
       inp.value = fmt(tomorrow);
@@ -1417,6 +1459,25 @@ const init = () => {
       inp.min = fmt(tomorrow);
     }
   });
+
+  // Keep every check-out at least one night after its check-in
+  // (hero, navbar and booking widget each have a pair)
+  [['heroCheckin', 'heroCheckout'], ['navCheckin', 'navCheckout'], ['bookingCheckin', 'bookingCheckout']]
+    .forEach(([inId, outId]) => {
+      const inEl = $(inId);
+      const outEl = $(outId);
+      if (!inEl || !outEl) return;
+      inEl.addEventListener('change', () => {
+        if (!inEl.value) return;
+        const next = new Date(inEl.value + 'T00:00');
+        next.setDate(next.getDate() + 1);
+        outEl.min = fmt(next);
+        if (!outEl.value || outEl.value <= inEl.value) {
+          outEl.value = fmt(next);
+          outEl.dispatchEvent(new Event('change'));
+        }
+      });
+    });
 };
 
 document.addEventListener('DOMContentLoaded', init);
